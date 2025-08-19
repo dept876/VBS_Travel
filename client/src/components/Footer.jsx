@@ -1,7 +1,17 @@
 // client/src/components/Footer.jsx
+// Footer.jsx - Component chân trang chính của ứng dụng
+// Hiển thị thông tin liên hệ, navigation links, social media và copyright
+
+// =====================
+// Component Icon - Wrapper cho các icon mạng xã hội
+// props:
+// - children: SVG icon được truyền vào
+// =====================
 export default function Footer() {
+  // Lấy năm hiện tại cho copyright
   const year = new Date().getFullYear();
 
+  // Component con Icon - tạo wrapper thống nhất cho các icon
   const Icon = ({ children }) => (
     <span className="inline-flex p-2 rounded hover:bg-gray-200">{children}</span>
   );
@@ -9,8 +19,9 @@ export default function Footer() {
   return (
     <footer className="bg-gray-100 text-gray-700 mt-12" role="contentinfo">
       <div className="max-w-7xl mx-auto px-4 py-10">
+        {/* Grid chia 4 cột chứa các section */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
-          {/* Thương hiệu + MXH */}
+          {/* Cột 1: Thông tin thương hiệu và Social Media */}
           <div>
             <h3 className="text-lg font-semibold text-gray-900">VBS Travel</h3>
             <p className="mt-2 text-sm">
@@ -59,7 +70,7 @@ export default function Footer() {
             </div>
           </div>
 
-          {/* Khám phá */}
+          {/* Cột 2: Links khám phá tour */}
           <div>
             <h4 className="text-base font-semibold text-gray-900">Khám phá</h4>
             <ul className="mt-3 space-y-2">
@@ -70,7 +81,7 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* Dịch vụ */}
+          {/* Cột 3: Links dịch vụ */}
           <div>
             <h4 className="text-base font-semibold text-gray-900">Dịch vụ</h4>
             <ul className="mt-3 space-y-2">
@@ -80,7 +91,7 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* Liên hệ */}
+          {/* Cột 4: Thông tin liên hệ */}
           <div>
             <h4 className="text-base font-semibold text-gray-900">Liên hệ</h4>
             <ul className="mt-3 space-y-2 text-sm">
@@ -91,8 +102,12 @@ export default function Footer() {
           </div>
         </div>
 
+        {/* Footer bottom: Copyright và links phụ */}
         <div className="border-t mt-8 pt-6 flex flex-col md:flex-row items-center justify-between text-sm">
+          {/* Copyright text */}
           <p>© {year} VBS Travel. All rights reserved.</p>
+          
+          {/* Links điều khoản và chính sách */}
           <div className="mt-3 md:mt-0 space-x-4">
             <a href="/privacy" className="hover:text-orange-600">Chính sách bảo mật</a>
             <a href="/terms" className="hover:text-orange-600">Điều khoản sử dụng</a>

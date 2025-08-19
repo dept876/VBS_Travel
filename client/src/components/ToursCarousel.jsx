@@ -1,8 +1,22 @@
-// src/components/ToursCarousel.jsx
-import { useEffect, useMemo, useRef, useState } from "react";
-import TourCard from "./TourCard";
-import SectionTitle from "./SectionTitle";
+// ToursCarousel.jsx - Component carousel hiển thị danh sách các tour
+// Tạo carousel tự động chuyển slide với khả năng responsive và loop vô tận
 
+// Import các hooks cần thiết từ React
+import { useEffect, useMemo, useRef, useState } from "react";
+import TourCard from "./TourCard"; // Component hiển thị từng tour
+import SectionTitle from "./SectionTitle"; // Component tiêu đề section
+
+// =====================
+// Component ToursCarousel
+// Props:
+// - title: tiêu đề section
+// - subtitle: phụ đề section
+// - action: text cho nút hành động
+// - href: link cho nút hành động
+// - items: mảng các tour để hiển thị
+// - autoplay: tự động chạy (mặc định: false)
+// - interval: thời gian giữa các lần chuyển (ms, mặc định: 4000)
+// =====================
 export default function ToursCarousel({
   title,
   subtitle,
@@ -39,7 +53,7 @@ export default function ToursCarousel({
       ro.disconnect();
       window.removeEventListener("resize", measure);
     };
-  }, []);
+  }, [GAP, STEP]); // Thêm STEP và GAP vào dependency array
 
   // Tạo mảng clone hai đầu để loop: tail(perView) + items + head(perView)
   const loopItems = useMemo(() => {

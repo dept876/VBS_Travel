@@ -1,3 +1,14 @@
+// SectionTitle.jsx - Component tiêu đề cho các section
+// Hiển thị tiêu đề, phụ đề và link hành động tùy chọn
+
+// =====================
+// Component SectionTitle
+// props:
+// - title: tiêu đề chính
+// - subtitle: tiêu đề phụ (optional)
+// - action: text cho link hành động (optional)
+// - href: đường dẫn cho link hành động (default: "#")
+// =====================
 export default function SectionTitle({ title, subtitle, action, href = "#" }) {
   return (
     <div className="flex items-end justify-between mb-4">

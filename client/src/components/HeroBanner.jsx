@@ -1,17 +1,28 @@
-// src/components/HeroBanner.jsx
+// HeroBanner.jsx - Component banner chính hiển thị ở trang chủ
+// Tạo slideshow với các ảnh và thông tin, kèm thanh tìm kiếm
+
+// Import hooks từ React để quản lý state và side effects
 import { useState, useEffect } from "react";
 
+// =====================
+// Component HeroBanner chính
+// props:
+// - slides: mảng chứa thông tin các slide (image, title, subtitle)
+// =====================
 export default function HeroBanner({ slides }) {
+  // State quản lý slide hiện tại
   const [current, setCurrent] = useState(0);
 
-  // Tự động đổi slide sau 5 giây
+  // Effect tự động chuyển slide
   useEffect(() => {
+    // Tự động đổi slide sau 5 giây
     const timer = setInterval(() => {
       setCurrent((prev) => (prev + 1) % slides.length);
     }, 5000);
     return () => clearInterval(timer);
   }, [slides.length]);
 
+  // Hàm điều khiển chuyển slide
   const nextSlide = () => setCurrent((prev) => (prev + 1) % slides.length);
   const prevSlide = () =>
     setCurrent((prev) => (prev - 1 + slides.length) % slides.length);

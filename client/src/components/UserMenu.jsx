@@ -1,6 +1,14 @@
-// Production ready UserMenu component - NO DEBUG CODE
+// UserMenu.jsx - Component hiển thị menu người dùng (avatar, thông tin, thao tác logout, điều hướng tài khoản).
+// Sử dụng cho giao diện sau khi người dùng đã đăng nhập.
+
+// Import các hook React để quản lý trạng thái, tham chiếu DOM, và hiệu ứng
 import { useEffect, useRef, useState } from "react";
 
+// =====================
+// Hàm tiện ích cho avatar
+// =====================
+
+// Tạo màu nền avatar dựa trên chuỗi đầu vào (uid/email/name)
 function stringToColor(str = "") {
   let h = 0;
   for (let i = 0; i < str.length; i++) h = str.charCodeAt(i) + ((h << 5) - h);
@@ -8,6 +16,7 @@ function stringToColor(str = "") {
   return `hsl(${hue} 70% 50%)`;
 }
 
+// Lấy ký tự viết tắt từ tên hoặc email
 function getInitials(name = "", email = "") {
   const n = (name || "").trim();
   if (n) {
@@ -18,11 +27,13 @@ function getInitials(name = "", email = "") {
   return email?.[0]?.toUpperCase() || "U";
 }
 
+// Component Avatar hiển thị hình đại diện người dùng
 function Avatar({ size = 36, name, email, uid, avatarUrl }) {
   const initials = getInitials(name, email);
   const bg = stringToColor(uid || email || name || "user");
   const s = { width: size, height: size };
 
+  // Nếu có avatarUrl thì hiển thị ảnh, nếu không thì hiển thị chữ viết tắt
   if (avatarUrl) {
     return (
       <img
@@ -46,10 +57,15 @@ function Avatar({ size = 36, name, email, uid, avatarUrl }) {
   );
 }
 
+// =====================
+// Component UserMenu chính
+// =====================
 export default function UserMenu({ user, profile, loadingProfile, onLogout }) {
+  // State quản lý trạng thái mở/đóng menu
   const [open, setOpen] = useState(false);
   const boxRef = useRef(null);
 
+  // Xử lý đóng menu khi click ra ngoài hoặc nhấn Escape
   useEffect(() => {
     const onDocClick = (e) => {
       if (!boxRef.current) return;
@@ -64,12 +80,14 @@ export default function UserMenu({ user, profile, loadingProfile, onLogout }) {
     };
   }, []);
 
+  // Lấy thông tin người dùng để hiển thị
   const name = user?.displayName || user?.email || "Tài khoản";
   const email = user?.email || "";
   const uid = user?.uid || "";
   const customerCode = profile?.customerCode || "";
   const avatarUrl = user?.avatarUrl || "";
 
+  // Xử lý logout khi người dùng chọn
   const handleLogout = async () => {
     try {
       await onLogout?.();
@@ -78,6 +96,7 @@ export default function UserMenu({ user, profile, loadingProfile, onLogout }) {
     }
   };
 
+  // Xử lý copy mã khách hàng hoặc uid vào clipboard
   const handleCopyId = () => {
     const idToCopy = customerCode || uid;
     navigator.clipboard.writeText(idToCopy)
@@ -92,8 +111,12 @@ export default function UserMenu({ user, profile, loadingProfile, onLogout }) {
       .catch(err => console.error('Không thể sao chép:', err));
   };
 
+  // =====================
+  // Render giao diện menu người dùng
+  // =====================
   return (
     <div className="relative" ref={boxRef}>
+      {/* Nút avatar và tên người dùng */}
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
@@ -108,11 +131,13 @@ export default function UserMenu({ user, profile, loadingProfile, onLogout }) {
         </span>
       </button>
 
+      {/* Menu dropdown khi open = true */}
       {open && (
         <div
           role="menu"
           className="absolute right-0 mt-2 w-60 rounded-xl border border-gray-200 bg-white shadow-lg p-2 z-50"
         >
+          {/* Thông tin người dùng */}
           <div className="px-3 py-2 text-sm text-gray-600">
             <div className="font-medium text-gray-900 truncate">{name}</div>
             <div className="truncate">{email}</div>
@@ -147,6 +172,7 @@ export default function UserMenu({ user, profile, loadingProfile, onLogout }) {
           </div>
           <hr className="my-2" />
 
+          {/* Link quản lý tài khoản */}
           <a
             href="/account"
             role="menuitem"
@@ -159,6 +185,7 @@ export default function UserMenu({ user, profile, loadingProfile, onLogout }) {
             Quản lý tài khoản
           </a>
 
+          {/* Link lịch sử mua hàng */}
           <a
             href="/orders"
             role="menuitem"
@@ -172,6 +199,7 @@ export default function UserMenu({ user, profile, loadingProfile, onLogout }) {
             Lịch sử mua hàng
           </a>
 
+          {/* Nút đăng xuất */}
           <button
             type="button"
             onClick={handleLogout}

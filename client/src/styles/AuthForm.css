@@ -191,6 +191,64 @@
   color: #667eea;
 }
 
+.social-text {
+  text-align: center;
+  color: #666;
+  margin: 20px 0 15px 0;
+  font-size: 0.9rem;
+}
+
+.social-media {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+}
+
+.social-icon {
+  height: 40px;
+  width: 40px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-decoration: none;
+  color: #333;
+  border-radius: 50%;
+  border: 1px solid #ddd;
+  font-size: 1rem;
+  font-weight: bold;
+  transition: all 0.3s ease;
+  background: #fff;
+}
+
+.social-icon:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+}
+
+.social-icon.google:hover {
+  background: #db4437;
+  color: #fff;
+  border-color: #db4437;
+}
+
+.social-icon.facebook:hover {
+  background: #3b5998;
+  color: #fff;
+  border-color: #3b5998;
+}
+
+.social-icon.github:hover {
+  background: #333;
+  color: #fff;
+  border-color: #333;
+}
+
+.social-icon.linkedin:hover {
+  background: #0077b5;
+  color: #fff;
+  border-color: #0077b5;
+}
+
 /* Panel bên trái - Chiếm 50% */
 .panels-container {
   position: relative;
@@ -363,5 +421,11 @@
   .input-icon {
     left: 12px;
     font-size: 1rem;
+  }
+
+  .social-icon {
+    height: 35px;
+    width: 35px;
+    font-size: 0.9rem;
   }
 }

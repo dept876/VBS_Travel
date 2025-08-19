@@ -9,7 +9,7 @@ const img = (q) => `https://images.unsplash.com/${q}&auto=format&fit=crop&w=1400
 export default function Home() {
   const slides = [
     {
-      image: img("photo-1542038386-2d2750e28b18?ixlib=rb-4.0.3"),
+      image:"https://tse3.mm.bing.net/th/id/OIP.5DAGUHJI3_FxT9bvICk4zAHaE8?rs=1&pid=ImgDetMain&o=7&rm=3",
       title: "Hàn Quốc 5N4Đ • Seoul – Nami – Everland",
       subtitle: "Lịch khởi hành: Tháng 8–12",
       price: "Chỉ từ 14.990.000 đ",
@@ -36,7 +36,9 @@ export default function Home() {
 
   const promos = [
     { image: img("photo-1507525428034-b723cf961d3e?ixlib=rb-4.0.3"), title: "Combo Phú Quốc 3N2Đ", location: "Phú Quốc", rating: 4.9, reviews: 210, price: "3.990.000 đ" },
-    { image: img("photo-1559111525-54b7b8c2a8b2?ixlib=rb-4.0.3"), title: "Tour Côn Đảo Tâm Linh", location: "Vũng Tàu", rating: 4.8, reviews: 98, price: "2.690.000 đ" },
+    {
+      image: "https://static.vinwonders.com/2022/12/du-lich-nghi-duong-banner.jpg", title: "Tour Côn Đảo Tâm Linh", location: "Vũng Tàu",rating: 4.8, reviews: 98, price: "2.690.000 đ"
+    },
     { image: img("photo-1519125323398-675f0ddb6308?ixlib=rb-4.0.3"), title: "Nha Trang – VinWonder", location: "Nha Trang", rating: 4.7, reviews: 180, price: "2.990.000 đ" },
     { image: img("photo-1472214103451-9374bd1c798e?ixlib=rb-4.0.3"), title: "Hạ Long du thuyền 5*", location: "Quảng Ninh", rating: 4.9, reviews: 320, price: "5.990.000 đ" },
     { image: img("photo-1500530855697-b586d89ba3ee?ixlib=rb-4.0.3"), title: "Đà Lạt săn mây 3N2Đ", location: "Đà Lạt", rating: 4.8, reviews: 150, price: "2.390.000 đ" },
@@ -46,13 +48,13 @@ export default function Home() {
     { image: img("photo-1512453979798-5ea266f8880c?ixlib=rb-4.0.3"), title: "Seoul – Nami – Everland 5N4Đ", location: "Hàn Quốc", price: "14.990.000 đ" },
     { image: img("photo-1526772662000-3f88f10405ff?ixlib=rb-4.0.3"), title: "Paris – Lucerne – Venice 10N9Đ", location: "Châu Âu", price: "49.900.000 đ" },
     { image: img("photo-1500534314209-a25ddb2bd429?ixlib=rb-4.0.3"), title: "Bangkok – Pattaya 4N3Đ", location: "Thái Lan", price: "6.990.000 đ" },
-    { image: img("photo-1543340713-8b1f4d38f2d4?ixlib=rb-4.0.3"), title: "Bali nghỉ dưỡng 5N4Đ", location: "Indonesia", price: "12.900.000 đ" },
+    { image: "https://www.urlaubstracker.de/wp-content/uploads/2018/03/indonesien-bali-indischer-ozean.jpg", title: "Bali nghỉ dưỡng 5N4Đ", location: "Indonesia", price: "12.900.000 đ" },
   ];
 
   const domestic = [
     { image: img("photo-1476514525535-07fb3b4ae5f1?ixlib=rb-4.0.3"), title: "Tour Hạ Long 2N1Đ", location: "Quảng Ninh", price: "1.990.000 đ" },
-    { image: img("photo-1548786811-ff19d9cd79bf?ixlib=rb-4.0.3"), title: "Tour Nha Trang 3N2Đ", location: "Khánh Hòa", price: "2.990.000 đ" },
-    { image: img("photo-1526485797145-1f9613d1c38b?ixlib=rb-4.0.3"), title: "Tour Phú Quốc 4N3Đ", location: "Kiên Giang", price: "4.590.000 đ" },
+    { image: "https://tse3.mm.bing.net/th/id/OIP.lmOSh4__DVScQiGPX_z8gAHaE7?rs=1&pid=ImgDetMain&o=7&rm=3", title: "Tour Nha Trang 3N2Đ", location: "Khánh Hòa", price: "2.990.000 đ" },
+    { image: "https://megatravel.vn/wp-content/uploads/2020/10/du-lich-phu-quoc-megatravel-scaled.gif?v=1604104528", title: "Tour Phú Quốc 4N3Đ", location: "Kiên Giang", price: "4.590.000 đ" },
     { image: img("photo-1505764706515-aa95265c5abc?ixlib=rb-4.0.3"), title: "Tour Đà Nẵng – Hội An", location: "Miền Trung", price: "3.490.000 đ" },
   ];
 

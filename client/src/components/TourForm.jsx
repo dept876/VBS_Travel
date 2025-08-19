@@ -1,7 +1,12 @@
-import React, { useState } from "react";
-import { storage } from "../firebase";
-import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
+// TourForm.jsx - Component form thêm/sửa thông tin tour
+// Quản lý form nhập liệu cho tour với validation và upload ảnh
 
+// Import dependencies
+import React, { useState } from "react"; // Hook quản lý state
+import { storage } from "../firebase"; // Kết nối Firebase storage
+import { ref, uploadBytes, getDownloadURL } from "firebase/storage"; // Functions xử lý upload ảnh
+
+// Khởi tạo giá trị mặc định cho form
 const empty = {
   title: "",
   summary: "",
@@ -19,6 +24,13 @@ const empty = {
   status: "draft",
 };
 
+// =====================
+// Component TourForm
+// Props:
+// - initial: giá trị khởi tạo form (mặc định: empty)
+// - onSubmit: callback xử lý khi submit form
+// - submitLabel: text cho nút submit (mặc định: "Lưu tour")
+// =====================
 export default function TourForm({ initial = empty, onSubmit, submitLabel = "Lưu tour" }) {
   const [form, setForm] = useState({
     ...empty,

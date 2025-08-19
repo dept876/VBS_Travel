@@ -1,0 +1,80 @@
+// Dữ liệu demo tour du lịch
+const tours = [
+  {
+    id: 1,
+    title: "Tour HCM/Đà Nẵng - Hà Nội - Hà Giang 5N4Đ - Quốc khánh 2/9",
+    oldPrice: 4630000,
+    price: 4380000,
+    currency: "VND",
+    durationDays: 5,
+    startLocation: "Hồ Chí Minh",
+    destinations: ["Hà Nội", "Hà Giang"],
+    startDates: ["2025-08-29", "2025-08-30"],
+    seatsTotal: 40,
+    seatsAvailable: 25,
+    image:
+      "https://ik.imagekit.io/tvlk/blog/2023/08/du-lich-ha-giang-1.jpg",
+  },
+  {
+    id: 2,
+    title: "Tour Mù Cang Chải mùa lúa chín 4N3Đ từ TP.HCM 2025",
+    oldPrice: 8450000,
+    price: 7180000,
+    currency: "VND",
+    durationDays: 4,
+    startLocation: "Hồ Chí Minh",
+    destinations: ["Mù Cang Chải", "Yên Bái"],
+    startDates: ["2025-09-14", "2025-09-18", "2025-09-25"],
+    seatsTotal: 30,
+    seatsAvailable: 18,
+    image:
+      "https://ik.imagekit.io/tvlk/blog/2023/08/mu-cang-chai-1.jpg",
+  },
+  {
+    id: 3,
+    title: "Tour săn mây Tà Xùa - Bắc Yên 2N1Đ từ Hà Nội",
+    oldPrice: 2370000,
+    price: 1980000,
+    currency: "VND",
+    durationDays: 2,
+    startLocation: "Hà Nội",
+    destinations: ["Tà Xùa", "Bắc Yên"],
+    startDates: ["2025-09-01", "2025-09-05", "2025-09-15"],
+    seatsTotal: 25,
+    seatsAvailable: 10,
+    image:
+      "https://ik.imagekit.io/tvlk/blog/2023/08/ta-xua-1.jpg",
+  },
+  {
+    id: 4,
+    title: "Tour Mù Cang Chải mùa lúa 3N2Đ từ Hà Nội",
+    oldPrice: 4980000,
+    price: 4290000,
+    currency: "VND",
+    durationDays: 3,
+    startLocation: "Hà Nội",
+    destinations: ["Mù Cang Chải", "Yên Bái"],
+    startDates: ["2025-09-10", "2025-09-20"],
+    seatsTotal: 35,
+    seatsAvailable: 20,
+    image:
+      "https://ik.imagekit.io/tvlk/blog/2023/08/mu-cang-chai-2.jpg",
+  },
+  {
+    id: 5,
+    title: "Tour Sapa - Bản Cát Cát 3N2Đ từ Hà Nội",
+    oldPrice: 3950000,
+    price: 3490000,
+    currency: "VND",
+    durationDays: 3,
+    startLocation: "Hà Nội",
+    destinations: ["Sapa", "Lào Cai"],
+    startDates: ["2025-09-05", "2025-09-12"],
+    seatsTotal: 50,
+    seatsAvailable: 30,
+    image:
+      "https://ik.imagekit.io/tvlk/blog/2023/08/sapa-1.jpg",
+  },
+];
+
+export default tours;

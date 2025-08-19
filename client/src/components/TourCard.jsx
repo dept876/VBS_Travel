@@ -1,3 +1,17 @@
+// TourCard.jsx - Component hiển thị thông tin tóm tắt một tour du lịch
+// Sử dụng để hiển thị trong danh sách tour, carousel và các section khác
+
+// =====================
+// Component TourCard
+// Props:
+// - image: đường dẫn ảnh tour
+// - title: tên tour
+// - location: địa điểm 
+// - rating: đánh giá (mặc định: 4.8)
+// - reviews: số lượt đánh giá (mặc định: 120)
+// - price: giá tour (mặc định: "Liên hệ")
+// - href: link chi tiết tour (mặc định: "/tours")
+// =====================
 export default function TourCard({ image, title, location, rating = 4.8, reviews = 120, price = "Liên hệ", href = "/tours" }) {
   return (
     <a href={href} className="block bg-white rounded-xl shadow hover:shadow-lg transition overflow-hidden">

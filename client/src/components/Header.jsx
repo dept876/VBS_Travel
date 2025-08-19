@@ -1,11 +1,21 @@
-import { Link } from "react-router-dom";
-import { useAuth } from "../context/AuthContext";
-import UserMenu from "./UserMenu";
+// Header.jsx - Component header chính của ứng dụng
+// Hiển thị navigation bar, logo, và trạng thái đăng nhập của người dùng
 
+// Import các dependencies và components
+import { Link } from "react-router-dom"; // Sử dụng cho navigation
+import { useAuth } from "../context/AuthContext"; // Hook xử lý authentication
+import UserMenu from "./UserMenu"; // Component menu người dùng
+
+// =====================
+// Component Header chính
+// props:
+// - onAuthClick: callback xử lý khi click vào nút đăng nhập/đăng ký
+// =====================
 export default function Header({ onAuthClick }) {
+  // Lấy thông tin authentication từ context
   const { user, profile, loading, logout } = useAuth();
   
-  // Debug log to check if profile is being received
+  // Debug log để kiểm tra profile
   console.log("Header Debug:", {
     user: user,
     profile: profile,

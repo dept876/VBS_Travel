@@ -23,7 +23,7 @@ const AuthForm = () => {
   });
 
   // Sử dụng AuthContext
-  const { login, register, logout, user } = useAuth();
+  const { login, register, user } = useAuth();  // Removed 'logout' since it's not being used
 
   // Nếu user đã đăng nhập → chuyển thẳng về trang chủ (không hiển thị thông báo)
   useEffect(() => {
@@ -177,16 +177,6 @@ const AuthForm = () => {
     setRegisterData({ name: "", email: "", phone: "", password: "", confirmPassword: "" });
     setError("");
     setSuccess("");
-  };
-
-  const handleLogout = async () => {
-    try {
-      await logout();
-      setSuccess("");
-      setError("");
-    } catch (error) {
-      console.error("Logout error:", error);
-    }
   };
 
   return (
