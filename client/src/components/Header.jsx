@@ -3,7 +3,16 @@ import { useAuth } from "../context/AuthContext";
 import UserMenu from "./UserMenu";
 
 export default function Header({ onAuthClick }) {
-  const { user, profile, logout } = useAuth();
+  const { user, profile, loading, logout } = useAuth();
+  
+  // Debug log to check if profile is being received
+  console.log("Header Debug:", {
+    user: user,
+    profile: profile,
+    loading: loading,
+    customerCode: profile?.customerCode
+  });
+
   return (
     <header className="bg-white shadow-md sticky top-0 z-50">
       <div className="max-w-7xl mx-auto flex items-center justify-between p-4">
@@ -28,7 +37,12 @@ export default function Header({ onAuthClick }) {
               Đăng nhập / Đăng ký
             </button>
           ) : (
-            <UserMenu user={user} onLogout={logout} />
+            <UserMenu 
+              user={user} 
+              profile={profile}           // ← THÊM PROP NÀY
+              loadingProfile={loading}    // ← THÊM PROP NÀY
+              onLogout={logout} 
+            />
           )}
         </div>
       </div>

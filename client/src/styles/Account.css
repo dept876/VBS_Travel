@@ -1,0 +1,166 @@
+/* ------------------------------
+   Account Page Styles
+   Modern & Clean UI/UX
+------------------------------ */
+
+/* Tổng thể trang */
+.account-container {
+  font-family: "Inter", "Segoe UI", Tahoma, sans-serif;
+  color: #333;
+  background-color: #f9fafb;
+  padding: 1rem;
+  min-height: 100vh;
+}
+
+/* Tiêu đề */
+.account-container h1 {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: #222;
+  margin-bottom: 1.5rem;
+}
+
+/* Card (box) */
+.account-card {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+  padding: 1.5rem;
+  margin-bottom: 2rem;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.account-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+}
+
+/* Nhãn */
+.account-card label {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: #444;
+  margin-bottom: 0.25rem;
+  display: block;
+}
+
+/* Input & Select */
+.account-card input,
+.account-card select {
+  width: 100%;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  background-color: #fff;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.account-card input:focus,
+.account-card select:focus {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+  outline: none;
+}
+
+/* Input readonly */
+.account-card input[readonly] {
+  background-color: #f3f4f6;
+  color: #6b7280;
+  cursor: not-allowed;
+}
+
+/* Button */
+.account-card button {
+  display: inline-block;
+  background-color: #f97316;
+  color: white;
+  padding: 0.6rem 1.2rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.1s ease;
+}
+
+.account-card button:hover {
+  background-color: #ea580c;
+}
+
+.account-card button:active {
+  transform: scale(0.97);
+}
+
+/* Button xanh (đổi mật khẩu) */
+.account-card .btn-blue {
+  background-color: #3b82f6;
+}
+
+.account-card .btn-blue:hover {
+  background-color: #2563eb;
+}
+
+/* Responsive */
+@media (max-width: 640px) {
+  .account-card {
+    padding: 1rem;
+  }
+
+  .account-container h1 {
+    font-size: 1.5rem;
+  }
+}
+
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideDown {
+  from { 
+    opacity: 0;
+    transform: translateY(-30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fadeIn {
+  animation: fadeIn 0.8s ease-out;
+}
+
+.animate-slideDown {
+  animation: slideDown 0.6s ease-out;
+}
+
+.animate-slideUp {
+  animation: slideUp 0.7s ease-out;
+}
+
+.delay-100 {
+  animation-delay: 0.1s;
+}
+
+/* Custom width for w-18 */
+.w-18 {
+  width: 4.5rem;
+}
+
+.h-18 {
+  height: 4.5rem;
+}

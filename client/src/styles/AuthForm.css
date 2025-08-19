@@ -1,0 +1,367 @@
+/* AuthForm.css - Giao diện bình thường, rõ ràng */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+.auth-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-family: 'Arial', sans-serif;
+  z-index: 1000;
+}
+
+.auth-container {
+  position: relative;
+  width: 100%;
+  max-width: 800px;
+  height: 500px;
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+  display: flex;
+}
+
+/* Forms Container - Chiếm 50% bên phải */
+.forms-container {
+  position: relative;
+  width: 50%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 40px;
+  transition: all 0.6s ease-in-out;
+  z-index: 5; /* ensure forms are above panels so inputs are clickable */
+}
+
+.sign-in-form,
+.sign-up-form {
+  width: 100%;
+  opacity: 1;
+  transition: all 0.6s ease-in-out;
+}
+
+.sign-up-form {
+  display: none;
+  opacity: 0;
+}
+
+.auth-container.register-mode .sign-in-form {
+  display: none;
+  opacity: 0;
+}
+
+.auth-container.register-mode .sign-up-form {
+  display: block;
+  opacity: 1;
+}
+
+.title {
+  font-size: 2rem;
+  color: #333;
+  margin-bottom: 30px;
+  text-align: center;
+  font-weight: 600;
+}
+
+.input-field {
+  position: relative;
+  width: 100%;
+  height: 50px;
+  background-color: #f5f5f5;
+  margin: 15px 0;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  border: 2px solid transparent;
+  transition: all 0.3s ease;
+}
+
+.input-field:hover {
+  background-color: #f0f0f0;
+  border-color: #667eea;
+}
+
+.input-field:focus-within {
+  border-color: #667eea;
+  background-color: #fff;
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+.input-field input {
+  background: none;
+  outline: none;
+  border: none;
+  font-size: 1rem;
+  color: #333;
+  flex: 1;
+  padding: 0 15px 0 50px;
+  font-family: inherit;
+}
+
+.input-field input::placeholder {
+  color: #999;
+}
+
+.input-icon {
+  position: absolute;
+  top: 50%;
+  left: 15px;
+  transform: translateY(-50%);
+  font-size: 1.1rem;
+  color: #667eea;
+}
+
+.forgot-password {
+  text-align: right;
+  margin: 10px 0 20px 0;
+}
+
+.link-button {
+  background: none;
+  border: none;
+  color: #667eea;
+  font-size: 0.9rem;
+  cursor: pointer;
+  text-decoration: none;
+  font-family: inherit;
+}
+
+.link-button:hover {
+  color: #5a6fd8;
+  text-decoration: underline;
+}
+
+.btn {
+  width: 100%;
+  height: 45px;
+  border-radius: 8px;
+  outline: none;
+  border: none;
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  transition: all 0.3s ease;
+  font-family: inherit;
+}
+
+.btn.solid {
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  color: #fff;
+  margin: 20px 0;
+}
+
+.btn.solid:hover {
+  background: linear-gradient(135deg, #5a6fd8, #6a4190);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+}
+
+.btn.solid:disabled {
+  background: #ccc;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.btn.transparent {
+  background: transparent;
+  border: 2px solid #fff;
+  color: #fff;
+  font-size: 0.9rem;
+  padding: 10px 25px;
+  width: auto;
+  height: auto;
+}
+
+.btn.transparent:hover {
+  background: #fff;
+  color: #667eea;
+}
+
+/* Panel bên trái - Chiếm 50% */
+.panels-container {
+  position: relative;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.6s ease-in-out;
+  z-index: 2; /* lower than forms */
+}
+
+/* Ensure panels that are hidden do not block pointer events */
+.left-panel,
+.right-panel {
+  pointer-events: none; /* default non-interactive; enabled when visible below */
+}
+
+/* Visible/active panel becomes interactive */
+.left-panel[style*="opacity: 1"], /* fallback if inline styles used */
+.left-panel.visible,
+.right-panel.visible {
+  pointer-events: auto;
+}
+
+.panel {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: #fff;
+  padding: 40px;
+  position: absolute;
+  top: 0;
+  left: 0;
+  transition: all 0.6s ease-in-out;
+}
+
+.left-panel {
+  opacity: 0;
+  transform: translateX(-100%);
+  transition: all 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.right-panel {
+  opacity: 1;
+  transform: translateX(0);
+  transition: all 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.auth-container.register-mode .left-panel {
+  opacity: 1;
+  transform: translateX(0);
+  pointer-events: auto;
+}
+
+.auth-container.register-mode .right-panel {
+  opacity: 0;
+  transform: translateX(100%);
+  pointer-events: none;
+}
+
+.auth-container:not(.register-mode) .left-panel {
+  opacity: 0;
+  transform: translateX(-100%);
+  pointer-events: none;
+}
+
+.auth-container:not(.register-mode) .right-panel {
+  opacity: 1;
+  transform: translateX(0);
+  pointer-events: auto;
+}
+
+.panel .content h3 {
+  font-size: 1.8rem;
+  font-weight: 600;
+  margin-bottom: 15px;
+}
+
+.panel .content p {
+  font-size: 1rem;
+  line-height: 1.6;
+  margin-bottom: 30px;
+  opacity: 0.9;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .auth-container {
+    flex-direction: column;
+    max-width: 400px;
+    height: auto;
+    min-height: 600px;
+  }
+
+  .forms-container {
+    width: 100%;
+    order: 2;
+    padding: 30px;
+  }
+
+  .panels-container {
+    width: 100%;
+    height: 200px;
+    order: 1;
+  }
+
+  .panel {
+    position: static;
+    transform: none !important;
+    opacity: 1 !important;
+    padding: 20px;
+  }
+
+  .left-panel {
+    display: none;
+  }
+
+  .auth-container.register-mode .left-panel {
+    display: flex;
+  }
+
+  .auth-container.register-mode .right-panel {
+    display: none;
+  }
+
+  .title {
+    font-size: 1.6rem;
+    margin-bottom: 25px;
+  }
+
+  .input-field {
+    height: 45px;
+    margin: 12px 0;
+  }
+
+  .panel .content h3 {
+    font-size: 1.4rem;
+  }
+
+  .panel .content p {
+    font-size: 0.9rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .auth-container {
+    margin: 20px;
+    max-width: calc(100% - 40px);
+  }
+
+  .forms-container {
+    padding: 25px 20px;
+  }
+
+  .title {
+    font-size: 1.4rem;
+  }
+
+  .input-field input {
+    font-size: 0.9rem;
+    padding: 0 12px 0 45px;
+  }
+
+  .input-icon {
+    left: 12px;
+    font-size: 1rem;
+  }
+}

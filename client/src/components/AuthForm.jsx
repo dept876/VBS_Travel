@@ -1,153 +1,412 @@
-import React, { useState } from "react";
-import { useAuth } from "../context/AuthContext";
+import React, { useState, useEffect } from "react";
+import { useAuth } from "../context/AuthContext"; // Import AuthContext
+import "../styles/AuthForm.css"; // <-- Thêm dòng này để load CSS cho component
 
-export default function AuthForm({ onClose }) {
-  const { login, register } = useAuth();
-  const [mode, setMode] = useState("login");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [name, setName] = useState("");
-  const [phone, setPhone] = useState("");
+const AuthForm = () => {
+  const [isLogin, setIsLogin] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false); // ✅ trạng thái loading
+  const [success, setSuccess] = useState("");
+  
+  // Form data riêng cho đăng nhập và đăng ký
+  const [loginData, setLoginData] = useState({
+    email: "",
+    password: "",
+  });
+  
+  const [registerData, setRegisterData] = useState({
+    name: "",
+    email: "",
+    phone: "",
+    password: "",
+    confirmPassword: "",
+  });
 
-  async function handleSubmit(e) {
-    e.preventDefault();
-    setError("");
-    setLoading(true); // ✅ bắt đầu loading
-    try {
-      if (mode === "login") {
-        await login(email, password);
-      } else {
-        await register({ name, email, phone, password });
-      }
-      onClose?.(); // đóng form nếu thành công
-    } catch (err) {
-      // Hiển thị thông báo lỗi từ Firebase
-      let msg = err.message || "Lỗi đăng nhập/đăng ký";
-      if (err.code === "auth/email-already-in-use") msg = "Email này đã được sử dụng.";
-      if (err.code === "auth/invalid-email") msg = "Email không hợp lệ.";
-      if (err.code === "auth/wrong-password") msg = "Sai mật khẩu.";
-      if (err.code === "auth/user-not-found") msg = "Không tìm thấy tài khoản.";
-      if (err.code === "auth/weak-password") msg = "Mật khẩu phải có ít nhất 6 ký tự.";
-      setError(msg);
-    } finally {
-      setLoading(false); // ✅ kết thúc loading
+  // Sử dụng AuthContext
+  const { login, register, logout, user } = useAuth();
+
+  // Nếu user đã đăng nhập → chuyển thẳng về trang chủ (không hiển thị thông báo)
+  useEffect(() => {
+    if (user) {
+      // Thay đổi đường dẫn trang chủ nếu cần (ví dụ '/home' hoặc '/')
+      window.location.replace("/");
     }
-  }
+  }, [user]);
+
+  const handleLoginChange = (e) => {
+    const { name, value } = e.target;
+    setLoginData((prev) => ({ ...prev, [name]: value }));
+    if (error) setError("");
+    if (success) setSuccess("");
+  };
+
+  const handleRegisterChange = (e) => {
+    const { name, value } = e.target;
+    setRegisterData((prev) => ({ ...prev, [name]: value }));
+    if (error) setError("");
+    if (success) setSuccess("");
+  };
+
+  const handleLoginSubmit = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    setError("");
+    setSuccess("");
+
+    try {
+      // Validation
+      if (!loginData.email || !loginData.password) {
+        throw new Error("Vui lòng điền đầy đủ thông tin đăng nhập");
+      }
+
+      // Gọi function login từ AuthContext
+      await login(loginData.email, loginData.password);
+      
+      setSuccess("Đăng nhập thành công! Chào mừng bạn trở lại.");
+      setLoginData({ email: "", password: "" });
+      
+    } catch (error) {
+      console.error("Login error:", error);
+      
+      // Xử lý lỗi Firebase
+      let errorMessage = "Có lỗi xảy ra khi đăng nhập.";
+      
+      if (error.code === "auth/user-not-found") {
+        errorMessage = "Tài khoản không tồn tại. Vui lòng kiểm tra lại email.";
+      } else if (error.code === "auth/wrong-password") {
+        errorMessage = "Mật khẩu không đúng. Vui lòng thử lại.";
+      } else if (error.code === "auth/invalid-email") {
+        errorMessage = "Email không hợp lệ.";
+      } else if (error.code === "auth/too-many-requests") {
+        errorMessage = "Quá nhiều lần thử. Vui lòng thử lại sau.";
+      } else if (error.code === "auth/user-disabled") {
+        errorMessage = "Tài khoản đã bị vô hiệu hóa.";
+      } else if (error.message) {
+        errorMessage = error.message;
+      }
+      
+      setError(errorMessage);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleRegisterSubmit = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    setError("");
+    setSuccess("");
+
+    try {
+      // Validation đăng ký
+      if (!registerData.name || !registerData.email || !registerData.password) {
+        throw new Error("Vui lòng điền đầy đủ thông tin bắt buộc");
+      }
+
+      if (registerData.password.length < 6) {
+        throw new Error("Mật khẩu phải có ít nhất 6 ký tự");
+      }
+
+      if (registerData.password !== registerData.confirmPassword) {
+        throw new Error("Mật khẩu xác nhận không khớp");
+      }
+
+      // Validation email format
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(registerData.email)) {
+        throw new Error("Email không hợp lệ");
+      }
+
+      // Validation phone (nếu có)
+      if (registerData.phone && registerData.phone.length < 10) {
+        throw new Error("Số điện thoại không hợp lệ");
+      }
+
+      // Gọi function register từ AuthContext
+      await register({
+        name: registerData.name,
+        email: registerData.email,
+        phone: registerData.phone,
+        password: registerData.password,
+      });
+      
+      setSuccess("Đăng ký thành công! Chào mừng bạn đến với VBS Travel!");
+      setRegisterData({ 
+        name: "", 
+        email: "", 
+        phone: "", 
+        password: "", 
+        confirmPassword: "" 
+      });
+      
+    } catch (error) {
+      console.error("Register error:", error);
+      
+      // Xử lý lỗi Firebase
+      let errorMessage = "Có lỗi xảy ra khi đăng ký.";
+      
+      if (error.code === "auth/email-already-in-use") {
+        errorMessage = "Email đã được sử dụng. Vui lòng sử dụng email khác.";
+      } else if (error.code === "auth/weak-password") {
+        errorMessage = "Mật khẩu quá yếu. Vui lòng chọn mật khẩu mạnh hơn.";
+      } else if (error.code === "auth/invalid-email") {
+        errorMessage = "Email không hợp lệ.";
+      } else if (error.message) {
+        errorMessage = error.message;
+      }
+      
+      setError(errorMessage);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Mở form đăng ký (chuyển sang chế độ register)
+  const openRegister = () => {
+    setIsLogin(false);
+    setLoginData({ email: "", password: "" });
+    setRegisterData({ name: "", email: "", phone: "", password: "", confirmPassword: "" });
+    setError("");
+    setSuccess("");
+  };
+
+  // Mở form đăng nhập (chuyển sang chế độ login)
+  const openLogin = () => {
+    setIsLogin(true);
+    setLoginData({ email: "", password: "" });
+    setRegisterData({ name: "", email: "", phone: "", password: "", confirmPassword: "" });
+    setError("");
+    setSuccess("");
+  };
+
+  const handleLogout = async () => {
+    try {
+      await logout();
+      setSuccess("");
+      setError("");
+    } catch (error) {
+      console.error("Logout error:", error);
+    }
+  };
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-      <div className="bg-white p-6 rounded-xl w-full max-w-md shadow-lg">
-        <h2 className="text-xl font-bold mb-4">
-          {mode === "login" ? "Đăng nhập" : "Đăng ký"}
-        </h2>
+    <div className="auth-overlay">
+      <div className={`auth-container ${!isLogin ? "register-mode" : ""}`}>
+        {/* Forms Container */}
+        <div className="forms-container">
+          {/* Login Form */}
+          <form className="sign-in-form" onSubmit={handleLoginSubmit}>
+            <h2 className="title">Đăng Nhập</h2>
+            
+            {/* Success Message */}
+            {success && (
+              <div style={{
+                background: "#d4edda",
+                color: "#155724",
+                padding: "12px",
+                borderRadius: "8px",
+                marginBottom: "15px",
+                fontSize: "0.9rem",
+                textAlign: "center",
+                border: "1px solid #c3e6cb"
+              }}>
+                ✅ {success}
+              </div>
+            )}
 
-        {error && <div className="bg-red-100 text-red-700 p-2 mb-3 rounded">{error}</div>}
+            {/* Error Message */}
+            {error && (
+              <div style={{
+                background: "#f8d7da",
+                color: "#721c24",
+                padding: "12px",
+                borderRadius: "8px",
+                marginBottom: "15px",
+                fontSize: "0.9rem",
+                textAlign: "center",
+                border: "1px solid #f5c6cb"
+              }}>
+                ❌ {error}
+              </div>
+            )}
 
-        <form className="space-y-4" onSubmit={handleSubmit}>
-          {mode === "register" && (
-            <>
+            {/* Email hoặc Username */}
+            <div className="input-field">
               <input
-                type="text"
-                className="input"
-                placeholder="Họ tên"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
+                type="email"
+                name="email"
+                value={loginData.email}
+                onChange={handleLoginChange}
+                placeholder="Email"
                 required
               />
+              <span className="input-icon">📧</span>
+            </div>
+            
+            {/* Mật khẩu */}
+            <div className="input-field">
+              <input
+                type="password"
+                name="password"
+                value={loginData.password}
+                onChange={handleLoginChange}
+                placeholder="Mật khẩu"
+                required
+                minLength="6"
+              />
+              <span className="input-icon">🔒</span>
+            </div>
+            
+            <div className="forgot-password">
+              <button
+                type="button"
+                onClick={() => alert("Chức năng quên mật khẩu sẽ được cập nhật!")}
+                className="link-button"
+              >
+                Quên mật khẩu?
+              </button>
+            </div>
+            
+            <button type="submit" disabled={loading} className="btn solid">
+              {loading ? "Đang xử lý..." : "Đăng Nhập"}
+            </button>
+          </form>
+
+          {/* Register Form */}
+          <form className="sign-up-form" onSubmit={handleRegisterSubmit}>
+            <h2 className="title">Đăng Ký</h2>
+            
+            {/* Success Message */}
+            {success && (
+              <div style={{
+                background: "#d4edda",
+                color: "#155724",
+                padding: "12px",
+                borderRadius: "8px",
+                marginBottom: "15px",
+                fontSize: "0.9rem",
+                textAlign: "center",
+                border: "1px solid #c3e6cb"
+              }}>
+                ✅ {success}
+              </div>
+            )}
+
+            {/* Error Message */}
+            {error && (
+              <div style={{
+                background: "#f8d7da",
+                color: "#721c24",
+                padding: "12px",
+                borderRadius: "8px",
+                marginBottom: "15px",
+                fontSize: "0.9rem",
+                textAlign: "center",
+                border: "1px solid #f5c6cb"
+              }}>
+                ❌ {error}
+              </div>
+            )}
+
+            {/* Họ tên */}
+            <div className="input-field">
+              <input
+                type="text"
+                name="name"
+                value={registerData.name}
+                onChange={handleRegisterChange}
+                placeholder="Họ và tên *"
+                required
+              />
+              <span className="input-icon">👤</span>
+            </div>
+            
+            {/* Email */}
+            <div className="input-field">
+              <input
+                type="email"
+                name="email"
+                value={registerData.email}
+                onChange={handleRegisterChange}
+                placeholder="Email *"
+                required
+              />
+              <span className="input-icon">📧</span>
+            </div>
+            
+            {/* Số điện thoại */}
+            <div className="input-field">
               <input
                 type="tel"
-                className="input"
-                placeholder="Số điện thoại"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
+                name="phone"
+                value={registerData.phone}
+                onChange={handleRegisterChange}
+                placeholder="Số điện thoại (tùy chọn)"
               />
-            </>
-          )}
-          <input
-            type="email"
-            className="input"
-            placeholder="Email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-          />
-          <input
-            type="password"
-            className="input"
-            placeholder="Mật khẩu"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-          />
+              <span className="input-icon">📱</span>
+            </div>
+            
+            {/* Mật khẩu */}
+            <div className="input-field">
+              <input
+                type="password"
+                name="password"
+                value={registerData.password}
+                onChange={handleRegisterChange}
+                placeholder="Mật khẩu (tối thiểu 6 ký tự) *"
+                required
+                minLength="6"
+              />
+              <span className="input-icon">🔒</span>
+            </div>
 
-          <button
-            className="btn-primary w-full flex items-center justify-center"
-            type="submit"
-            disabled={loading} // ✅ khóa nút khi đang loading
-          >
-            {loading ? (
-              <span className="flex items-center">
-                <svg
-                  className="animate-spin h-5 w-5 mr-2 text-white"
-                  xmlns="http://www.w3.org/2000/svg"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                >
-                  <circle
-                    className="opacity-25"
-                    cx="12"
-                    cy="12"
-                    r="10"
-                    stroke="currentColor"
-                    strokeWidth="4"
-                  ></circle>
-                  <path
-                    className="opacity-75"
-                    fill="currentColor"
-                    d="M4 12a8 8 0 018-8v4l3-3-3-3v4a8 8 0 000 16v-4l-3 3 3 3v-4a8 8 0 01-8-8z"
-                  ></path>
-                </svg>
-                Đang xử lý...
-              </span>
-            ) : (
-              mode === "login" ? "Đăng nhập" : "Đăng ký"
-            )}
-          </button>
-        </form>
-
-        <div className="text-sm mt-4 text-center">
-          {mode === "login" ? (
-            <>
-              Chưa có tài khoản?{" "}
-              <button
-                className="text-orange-500 hover:underline"
-                onClick={() => setMode("register")}
-              >
-                Đăng ký
-              </button>
-            </>
-          ) : (
-            <>
-              Đã có tài khoản?{" "}
-              <button
-                className="text-orange-500 hover:underline"
-                onClick={() => setMode("login")}
-              >
-                Đăng nhập
-              </button>
-            </>
-          )}
+            {/* Xác nhận mật khẩu */}
+            <div className="input-field">
+              <input
+                type="password"
+                name="confirmPassword"
+                value={registerData.confirmPassword}
+                onChange={handleRegisterChange}
+                placeholder="Xác nhận mật khẩu *"
+                required
+                minLength="6"
+              />
+              <span className="input-icon">🔐</span>
+            </div>
+            
+            <button type="submit" disabled={loading} className="btn solid">
+              {loading ? "Đang xử lý..." : "Đăng Ký"}
+            </button>
+          </form>
         </div>
 
-        <button
-          className="text-sm text-center block w-full mt-3 text-gray-500 hover:underline"
-          onClick={onClose}
-        >
-          Đóng
-        </button>
+        {/* Welcome Panels */}
+        <div className="panels-container">
+          {/* Khi đang ở chế độ register-mode, left-panel sẽ slide vào và chứa nút 'Đăng nhập' */}
+          <div className="panel left-panel">
+            <div className="content">
+              <h3>Chào mừng trở lại!</h3>
+              <p>Hãy đăng nhập để tiếp tục hành trình khám phá thế giới tuyệt vời cùng VBS Travel.</p>
+              <button className="btn transparent" onClick={openLogin}>
+                Đăng Nhập
+              </button>
+            </div>
+          </div>
++
+          {/* Khi đang ở chế độ login, right-panel sẽ hiển thị và chứa nút 'Đăng ký' */}
+          <div className="panel right-panel">
+            <div className="content">
+              <h3>Chưa có tài khoản?</h3>
+              <p>Đăng ký ngay để trải nghiệm VBS Travel cùng các ưu đãi độc quyền và dịch vụ tốt nhất.</p>
+              <button className="btn transparent" onClick={openRegister}>
+                Đăng Ký Ngay
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );
-}
+};
+
+export default AuthForm;

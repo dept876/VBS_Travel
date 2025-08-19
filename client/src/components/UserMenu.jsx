@@ -1,7 +1,6 @@
-// src/components/UserMenu.jsx
+// Production ready UserMenu component - NO DEBUG CODE
 import { useEffect, useRef, useState } from "react";
 
-/** Màu nền ổn định từ chuỗi (uid/email) */
 function stringToColor(str = "") {
   let h = 0;
   for (let i = 0; i < str.length; i++) h = str.charCodeAt(i) + ((h << 5) - h);
@@ -9,7 +8,6 @@ function stringToColor(str = "") {
   return `hsl(${hue} 70% 50%)`;
 }
 
-/** Lấy chữ viết tắt từ tên hoặc email */
 function getInitials(name = "", email = "") {
   const n = (name || "").trim();
   if (n) {
@@ -20,7 +18,6 @@ function getInitials(name = "", email = "") {
   return email?.[0]?.toUpperCase() || "U";
 }
 
-/** Avatar: có ảnh thì hiện ảnh, không thì vòng tròn + chữ */
 function Avatar({ size = 36, name, email, uid, avatarUrl }) {
   const initials = getInitials(name, email);
   const bg = stringToColor(uid || email || name || "user");
@@ -49,7 +46,7 @@ function Avatar({ size = 36, name, email, uid, avatarUrl }) {
   );
 }
 
-export default function UserMenu({ user, onLogout }) {
+export default function UserMenu({ user, profile, loadingProfile, onLogout }) {
   const [open, setOpen] = useState(false);
   const boxRef = useRef(null);
 
@@ -70,14 +67,29 @@ export default function UserMenu({ user, onLogout }) {
   const name = user?.displayName || user?.email || "Tài khoản";
   const email = user?.email || "";
   const uid = user?.uid || "";
-  const avatarUrl = user?.avatarUrl || ""; // nếu sau này có ảnh thật
+  const customerCode = profile?.customerCode || "";
+  const avatarUrl = user?.avatarUrl || "";
 
   const handleLogout = async () => {
     try {
-      await onLogout?.();   // gọi hàm logout được truyền từ Header
+      await onLogout?.();
     } finally {
       setOpen(false);
     }
+  };
+
+  const handleCopyId = () => {
+    const idToCopy = customerCode || uid;
+    navigator.clipboard.writeText(idToCopy)
+      .then(() => {
+        // Hiển thị thông báo nhỏ khi copy thành công
+        const el = document.createElement('div');
+        el.className = 'fixed top-4 right-4 bg-black text-white px-4 py-2 rounded text-sm z-50';
+        el.textContent = 'Đã sao chép ID';
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 2000);
+      })
+      .catch(err => console.error('Không thể sao chép:', err));
   };
 
   return (
@@ -104,6 +116,34 @@ export default function UserMenu({ user, onLogout }) {
           <div className="px-3 py-2 text-sm text-gray-600">
             <div className="font-medium text-gray-900 truncate">{name}</div>
             <div className="truncate">{email}</div>
+
+            <div className="text-xs text-gray-500 mt-1 break-all flex items-center gap-2">
+              ID:{" "}
+              <span className="font-mono font-semibold text-blue-600">
+                {loadingProfile ? "Đang tải..." : customerCode || "Chưa có"}
+              </span>
+              {!loadingProfile && (customerCode || uid) && (
+                <button
+                  onClick={handleCopyId}
+                  className="p-1 hover:bg-gray-100 rounded-full transition-colors"
+                  title="Sao chép ID"
+                >
+                  <svg
+                    className="w-3 h-3 text-gray-500 hover:text-blue-500"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"
+                    />
+                  </svg>
+                </button>
+              )}
+            </div>
           </div>
           <hr className="my-2" />
 
@@ -112,7 +152,6 @@ export default function UserMenu({ user, onLogout }) {
             role="menuitem"
             className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-gray-50"
           >
-            {/* Icon user */}
             <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none" stroke="currentColor">
               <path d="M20 21a8 8 0 1 0-16 0" strokeWidth="2" strokeLinecap="round" />
               <circle cx="12" cy="8" r="4" strokeWidth="2" />
@@ -125,7 +164,6 @@ export default function UserMenu({ user, onLogout }) {
             role="menuitem"
             className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-gray-50"
           >
-            {/* Icon history */}
             <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none" stroke="currentColor">
               <path d="M3 12a9 9 0 1 0 3-6.7" strokeWidth="2" strokeLinecap="round" />
               <path d="M3 3v6h6" strokeWidth="2" strokeLinecap="round" />
@@ -140,7 +178,6 @@ export default function UserMenu({ user, onLogout }) {
             role="menuitem"
             className="w-full text-left flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-gray-50 text-red-600"
           >
-            {/* Icon logout */}
             <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none" stroke="currentColor">
               <path d="M15 12H3" strokeWidth="2" strokeLinecap="round" />
               <path d="M8 7l-5 5 5 5" strokeWidth="2" strokeLinecap="round" />

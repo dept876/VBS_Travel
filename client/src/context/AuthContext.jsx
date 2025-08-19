@@ -1,3 +1,6 @@
+// AuthContext.jsx - Quản lý trạng thái xác thực và hồ sơ người dùng cho toàn bộ ứng dụng React.
+// Sử dụng Firebase Auth và Firestore để đồng bộ thông tin đăng nhập, đăng ký, hồ sơ người dùng.
+
 import { createContext, useContext, useEffect, useState } from "react";
 import { auth, db } from "../firebase";
 import {
@@ -14,8 +17,13 @@ import {
   serverTimestamp,
 } from "firebase/firestore";
 
+// Tạo context xác thực
 const AuthContext = createContext();
 export const useAuth = () => useContext(AuthContext);
+
+// =====================
+// Hàm tiện ích
+// =====================
 
 // Hàm tạo mã khách hàng: KH-ddMMyy-XXXX
 function generateCustomerCode() {
@@ -27,9 +35,7 @@ function generateCustomerCode() {
   return `KH-${dd}${MM}${yy}-${rand}`;
 }
 
-/**
- * Tạo payload hồ sơ mặc định để lưu Firestore
- */
+// Tạo payload mặc định cho hồ sơ người dùng
 function buildProfile({ uid, email, name = "", phone = "" }) {
   return {
     uid,
@@ -38,7 +44,7 @@ function buildProfile({ uid, email, name = "", phone = "" }) {
     displayName: name,
     email,
     phone,
-    role: "user", // phân quyền mặc định user
+    role: "user",
     avatarUrl: "",
     countryCode: "VN",
     preferences: { locale: "vi-VN", currency: "VND" },
@@ -50,12 +56,20 @@ function buildProfile({ uid, email, name = "", phone = "" }) {
   };
 }
 
-export default function AuthProvider({ children }) {
-  const [user, setUser] = useState(null);   // thông tin cơ bản từ Firebase Auth
-  const [profile, setProfile] = useState(null); // hồ sơ từ Firestore
-  const [loading, setLoading] = useState(true);
+// =====================
+// Provider xác thực
+// =====================
 
-  // Đồng bộ trạng thái đăng nhập từ Firebase Auth
+export default function AuthProvider({ children }) {
+  // State lưu thông tin người dùng và hồ sơ
+  const [user, setUser] = useState(null);
+  const [profile, setProfile] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [loadingProfile, setLoadingProfile] = useState(false); // loading riêng cho profile
+
+  // ---------------------
+  // Đồng bộ trạng thái đăng nhập với Firebase
+  // ---------------------
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, async (fbUser) => {
       try {
@@ -63,45 +77,93 @@ export default function AuthProvider({ children }) {
           setUser(null);
           setProfile(null);
           setLoading(false);
+          setLoadingProfile(false);
           return;
         }
 
-        const ref = doc(db, "profiles", fbUser.uid);
-        const snap = await getDoc(ref);
+        // Cập nhật user ngay khi đăng nhập
+        setUser({
+          uid: fbUser.uid,
+          email: fbUser.email || "",
+          displayName: fbUser.displayName || "",
+        });
 
+        // Bắt đầu tải profile
+        setLoadingProfile(true);
+
+        const ref = doc(db, "profiles", fbUser.uid);
+        let snap = await getDoc(ref);
+
+        // Nếu chưa có profile thì tạo mới
         if (!snap.exists()) {
-          // Nếu chưa có hồ sơ → tạo mới
+          console.log("Creating new profile for user:", fbUser.uid);
           await setDoc(ref, buildProfile({
             uid: fbUser.uid,
             email: fbUser.email || "",
             name: fbUser.displayName || "",
             phone: "",
           }), { merge: true });
+          
+          // Lấy lại profile vừa tạo
+          snap = await getDoc(ref);
         } else {
-          // Nếu đã có → cập nhật mốc đăng nhập gần nhất
-          await setDoc(ref, { lastLoginAt: serverTimestamp(), updatedAt: serverTimestamp() }, { merge: true });
+          // Cập nhật thời gian đăng nhập cuối
+          await setDoc(ref, { 
+            lastLoginAt: serverTimestamp(), 
+            updatedAt: serverTimestamp() 
+          }, { merge: true });
         }
 
-        const fresh = (await getDoc(ref)).data() || {};
+        const profileData = snap.data() || {};
+        console.log("Profile data loaded:", profileData);
 
-        setUser({
-          uid: fbUser.uid,
-          email: fbUser.email || "",
-          displayName: fbUser.displayName || fresh.name || "",
-          phone: fresh.phone || "",
-        });
-        setProfile(fresh);
+        // Cập nhật user với thông tin profile
+        setUser(prev => ({
+          ...prev,
+          displayName: prev.displayName || profileData.name || prev.email,
+          phone: profileData.phone || "",
+        }));
+
+        setProfile(profileData);
+
       } catch (e) {
         console.error("onAuthStateChanged error:", e);
+        setProfile(null);
       } finally {
         setLoading(false);
+        setLoadingProfile(false);
       }
     });
 
     return () => unsub();
   }, []);
 
-  // Đăng ký
+  // ---------------------
+  // Hàm làm mới profile từ Firestore
+  // ---------------------
+  const refreshProfile = async () => {
+    if (!user?.uid) return;
+    
+    try {
+      setLoadingProfile(true);
+      const ref = doc(db, "profiles", user.uid);
+      const snap = await getDoc(ref);
+      
+      if (snap.exists()) {
+        const profileData = snap.data();
+        console.log("Profile refreshed:", profileData);
+        setProfile(profileData);
+      }
+    } catch (error) {
+      console.error("Error refreshing profile:", error);
+    } finally {
+      setLoadingProfile(false);
+    }
+  };
+
+  // ---------------------
+  // Đăng ký tài khoản mới
+  // ---------------------
   const register = async ({ name, email, phone, password }) => {
     const cred = await createUserWithEmailAndPassword(auth, email, password);
 
@@ -120,19 +182,43 @@ export default function AuthProvider({ children }) {
     return cred.user;
   };
 
+  // ---------------------
   // Đăng nhập
+  // ---------------------
   const login = async (email, password) => {
     const { user: fbUser } = await signInWithEmailAndPassword(auth, email, password);
     const ref = doc(db, "profiles", fbUser.uid);
-    await setDoc(ref, { lastLoginAt: serverTimestamp(), updatedAt: serverTimestamp() }, { merge: true });
+    await setDoc(ref, { 
+      lastLoginAt: serverTimestamp(), 
+      updatedAt: serverTimestamp() 
+    }, { merge: true });
     return fbUser;
   };
 
+  // ---------------------
   // Đăng xuất
+  // ---------------------
   const logout = () => signOut(auth);
 
-  const value = { user, profile, loading, register, login, logout };
+  // ---------------------
+  // Giá trị cung cấp cho context
+  // ---------------------
+  const value = {
+    user,
+    setUser,
+    profile,
+    setProfile,
+    loading,
+    loadingProfile, // loading riêng cho profile
+    refreshProfile, // hàm làm mới profile
+    register,
+    login,
+    logout,
+  };
 
+  // ---------------------
+  // Trả về Provider
+  // ---------------------
   return (
     <AuthContext.Provider value={value}>
       {!loading && children}
